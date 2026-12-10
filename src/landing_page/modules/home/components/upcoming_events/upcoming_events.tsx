@@ -4,12 +4,13 @@ import { EventCard } from "./event_cards";
 import { EventsEmptyState } from "./events_empty_state";
 import type { Event } from "../../api/events.api";
 import { useState } from "react";
+import type { EventsContent } from "../../../../../cms/types";
 
-export const UpcomingEvents = () => {
+export const UpcomingEvents = ({ content }: { content: EventsContent }) => {
   const { data: events, isLoading: loading, error } = useGetEventsQuery();
   const [currentPage, setCurrentPage] = useState(1);
 
-  const EVENTS_PER_PAGE = 8;
+  const EVENTS_PER_PAGE = Math.max(1, content.perPage || 8);
 
   // const handleViewFullCalendar = () => {
   //   navigate("/events-calendar");
@@ -38,10 +39,10 @@ export const UpcomingEvents = () => {
         <div className="flex items-end justify-between mb-12">
           <div>
             <h2 className="text-4xl font-bold text-gray-900 mb-2">
-              Upcoming Events
+              {content.heading}
             </h2>
             <p className="text-gray-600">
-              Join us for upcoming events and experience our vibrant community
+              {content.text}
             </p>
           </div>
           {/* <button
@@ -122,7 +123,7 @@ export const UpcomingEvents = () => {
             )}
           </>
         ) : (
-          <EventsEmptyState />
+          <EventsEmptyState text={content.emptyText} />
         )}
       </div>
     </section>

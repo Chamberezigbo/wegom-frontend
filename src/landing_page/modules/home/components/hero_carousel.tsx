@@ -1,52 +1,23 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import HeroImage1 from "../../../../assets/images/featured-img-1.jpg";
-import HeroImage2 from "../../../../assets/images/featured-img-3.jpg";
-import HeroImage3 from "../../../../assets/images/featured-img-2.jpg";
+import type { HeroContent } from "../../../../cms/types";
+import { getMediaUrl } from "../../../../utils/media";
 
-const slides = [
-  {
-    id: 1,
-    image: HeroImage1,
-    title1: "Train.",
-    title2: "Serve.",
-    title3: "Lead.",
-    subtitle: "Serve the Church",
-    description: "train and raise end-time diplomats",
-  },
-  {
-    id: 2,
-    image: HeroImage2,
-    title1: "Train.",
-    title2: "Serve.",
-    title3: "Lead.",
-    subtitle: "Serve the Church",
-    description: "train and raise end-time diplomats",
-  },
-  {
-    id: 3,
-    image: HeroImage3,
-    title1: "Train.",
-    title2: "Serve.",
-    title3: "Lead.",
-    subtitle: "Serve the Church",
-    description: "train and raise end-time diplomats",
-  },
-];
-
-export default function HeroCarousel() {
+export default function HeroCarousel({ content }: { content: HeroContent }) {
+  const slides = content.slides ?? [];
+  const intervalMs = Math.max(2, content.autoplaySeconds || 4) * 1000;
   const [isPlaying, setIsPlaying] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || slides.length < 2) return;
 
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 4000);
+    }, intervalMs);
 
     return () => clearInterval(interval);
-  }, [isPlaying]);
+  }, [isPlaying, slides.length, intervalMs]);
 
   const prevSlide = () => {
     setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
@@ -75,12 +46,15 @@ export default function HeroCarousel() {
   //   }, 300);
   // };
 
+  if (slides.length === 0) return null;
+  const slide = slides[currentSlide % slides.length];
+
   return (
     <div className="relative w-full h-screen md:h-[85vh] lg:h-[95vh] xl:h-screen overflow-hidden">
       {/* IMAGE */}
       <img
-        src={slides[currentSlide].image}
-        alt="hero"
+        src={getMediaUrl(slide.image)}
+        alt={slide.title || "hero"}
         className="w-full h-full object-cover object-center"
       />
 
@@ -102,7 +76,7 @@ export default function HeroCarousel() {
             <div
               key={index}
               className={`transition-all rounded-full ${
-                currentSlide === index
+                currentSlide % slides.length === index
                   ? "w-8 md:w-12 h-3 bg-yellow-500"
                   : "w-2 h-2 bg-white/50"
               }`}
@@ -133,17 +107,15 @@ export default function HeroCarousel() {
       {/* TEXT CONTENT */}
       <div className="absolute top-1/2 left-4 md:left-10 lg:left-20 -translate-y-1/2 text-white space-y-3 md:space-y-6 max-w-[90%] sm:max-w-[70%] lg:max-w-[45%]">
         <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
-          {slides[currentSlide].title1}{" "}
-          <span className="inline-block">{slides[currentSlide].title2}</span>{" "}
-          <span className="inline-block">{slides[currentSlide].title3}</span>
+          {slide.title}
         </h1>
 
         <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold text-[#D4A34A]">
-          {slides[currentSlide].subtitle}
+          {slide.subtitle}
         </h2>
 
         <p className="text-sm sm:text-lg md:text-xl opacity-90">
-          {slides[currentSlide].description}
+          {slide.description}
         </p>
       </div>
     </div>

@@ -1,7 +1,10 @@
 import { useState } from "react";
+import type { SupportContent } from "../../../../cms/types";
 
-const SupportMinistry = () => {
-  const [selectedCategory, setSelectedCategory] = useState("Tithe");
+const SupportMinistry = ({ content }: { content: SupportContent }) => {
+  const categories = (content.categories ?? []).map((c) => c.label);
+  const amounts = (content.amounts ?? []).map((a) => a.label);
+  const [selectedCategory, setSelectedCategory] = useState(categories[0] ?? "");
   const [selectedAmount, setSelectedAmount] = useState("");
   const [customAmount, setCustomAmount] = useState("");
   const [fullName, setFullName] = useState("");
@@ -9,21 +12,14 @@ const SupportMinistry = () => {
   const [optionalNote, setOptionalNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
 
-  const categories = ["Tithe", "Offering", "Thanksgiving", "Special project"];
-  const amounts = ["₦1000", "₦2000", "₦3000", "₦4000"];
 
   return (
     <div className="bg-gray-50 py-12 px-4">
       <div className="container mx-auto">
         {/* Header */}
         <div className="md:text-center mb-8">
-          <h1 className="text-4xl md:text-4xl font-semibold text-gray-900 mb-3">
-            Support the Ministry-Give Online
-          </h1>
-          <p className="text-gray-600 font-inter">
-            Your generous contribution helps us advance our mission to spread
-            the gospel
-          </p>
+          <h1 className="text-4xl md:text-4xl font-semibold text-gray-900 mb-3">\n            {content.heading}\n          </h1>
+          <p className="text-gray-600 font-inter">\n            {content.text}\n          </p>
         </div>
 
         {/* Main Form Card */}

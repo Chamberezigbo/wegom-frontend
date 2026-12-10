@@ -6,41 +6,23 @@ import SupportMinistry from "../components/support_ministry";
 import CommunityTestimonies from "../components/community_testimonies";
 import MediaGallery from "../components/media_gallary";
 import GetInTouch from "../components/get_in_touch";
+import { PageSections, type SectionRegistry } from "../../../../cms/page_sections";
+
+const registry: SectionRegistry = {
+  "more.missions": Missions,
+  "more.education": Education,
+  "more.prayer": PrayerDepartment,
+  "more.partner": PartnerWithUs,
+  "more.support": SupportMinistry,
+  "more.testimonies": CommunityTestimonies,
+  "more.gallery": MediaGallery,
+  "more.contact": GetInTouch,
+};
 
 const MoreView = () => {
   return (
-    <section>
-      <div id="missions">
-        <Missions />
-      </div>
-
-      <div id="education">
-        <Education />
-      </div>
-
-      <div id="prayer-department">
-        <PrayerDepartment />
-      </div>
-
-      <div id="partner-with-us">
-        <PartnerWithUs />
-      </div>
-
-      <div id="support-the-ministry">
-        <SupportMinistry />
-      </div>
-
-      <div id="testimonies">
-        <CommunityTestimonies />
-      </div>
-
-      <div id="gallery">
-        <MediaGallery />
-      </div>
-
-      <div id="contact-us">
-        <GetInTouch />
-      </div>
+    <section className="pt-10 md:pt-18">
+      <PageSections page="more" registry={registry} />
     </section>
   );
 };

@@ -15,19 +15,25 @@ export const LeadershipTeamCard = ({
     <div className="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
       {/* Image Section */}
       <div className="relative h-64 overflow-hidden">
-        {/* Blurred background image */}
-        <img
-          src={image}
-          alt={title}
-          className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-40"
-        />
+        {image ? (
+          <>
+            {/* Blurred background image */}
+            <img
+              src={image}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-40"
+            />
 
-        {/* Sharp foreground image */}
-        <img
-          src={image}
-          alt={title}
-          className="relative z-10 w-full h-full object-contain"
-        />
+            {/* Sharp foreground image */}
+            <img
+              src={image}
+              alt={title}
+              className="relative z-10 w-full h-full object-contain"
+            />
+          </>
+        ) : (
+          <div className="w-full h-full bg-[#0B2545]/10" />
+        )}
       </div>
 
       {/* Content */}
