@@ -20,8 +20,9 @@ const getCategoryColor = (category: string | null) => {
 const formatDate = (iso: string) => format(new Date(iso), "MMM d, yyyy");
 
 function NewsImage({ post, className }: { post: NewsPost; className: string }) {
-  return post.imageUrl ? (
-    <img src={getMediaUrl(post.imageUrl)} alt={post.title} className={className} />
+  const [failed, setFailed] = useState(false);
+  return post.imageUrl && !failed ? (
+    <img src={getMediaUrl(post.imageUrl)} alt={post.title} className={className} onError={() => setFailed(true)} />
   ) : (
     <div className={`${className} bg-[#0B2545] flex items-center justify-center`}>
       <img src="/images/logo.png" alt="" className="h-16 opacity-60" />
