@@ -39,7 +39,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 ) => {
   const result = await rawBaseQuery(args, api, extraOptions);
   const url = typeof args === "string" ? args : args.url;
-  if (result.error?.status === 401 && url.startsWith("/admin")) {
+  if (result.error?.status === 401 && url.startsWith("/admin") && url !== "/admin/login") {
     api.dispatch(logout());
   }
   return result;
@@ -71,6 +71,14 @@ export const cmsApi = createApi({
       query: (args) => ({ url: "/news", params: args?.category ? { category: args.category } : undefined }),
       transformResponse: unwrap<NewsPost[]>,
       providesTags: [{ type: "News", id: "PUBLIC" }],
+    }),
+
+    // ---------- Admin: auth ----------
+    adminLogin: builder.mutation<
+      { success: boolean; data: { accessToken: string } },
+      { email: string; password: string }
+    >({
+      query: (body) => ({ url: "/admin/login", method: "POST", body }),
     }),
 
     // ---------- Admin: sections ----------
@@ -127,6 +135,7 @@ export const cmsApi = createApi({
 
 export const {
   useGetLayoutQuery,
+  useAdminLoginMutation,
   useGetPageQuery,
   useGetNewsQuery,
   useGetSchemasQuery,

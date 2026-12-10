@@ -36,6 +36,9 @@ import AdminApplicationView from "../portals/admin_portal/modules/application/vi
 import AdminApplication from "../portals/admin_portal/modules/application/components/admin_application";
 import ViewApplication from "../portals/admin_portal/modules/application/components/view_application";
 import EventsCalendarView from "../landing_page/modules/events_calendar/events_calendar.view";
+import ContentView from "../portals/admin_portal/modules/content/view/content.view";
+import SectionEditor from "../portals/admin_portal/modules/content/components/section_editor";
+import { Navigate } from "react-router-dom";
 
 export default function appRouter(): RouteObject[] {
   return [
@@ -141,6 +144,18 @@ export default function appRouter(): RouteObject[] {
         {
           element: <RoleBasedOutlet />,
           children: [
+            {
+              index: true,
+              element: <Navigate to="/dashboard/content" replace />,
+            },
+            {
+              path: "content",
+              element: <ContentView />,
+            },
+            {
+              path: "content/:key",
+              element: <SectionEditor />,
+            },
             {
               path: "news",
               element: <StudentNewsView />,
