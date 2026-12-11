@@ -4,15 +4,17 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../../slice/auth.slice";
+import { useAdminLoginMutation } from "../../../cms/api/cms.api";
+import { apiErrorMessage } from "../../../cms/api/cms.api";
 
 
 const AdminLogin: React.FC = () => {
   const dispatch = useDispatch();
   const [showPassword, setShowPassword] = useState(false);
-  const [, setEmail] = useState("");
-  const [, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [adminLogin, { isLoading: loading }] = useAdminLoginMutation();
   const navigate = useNavigate();
   // Toggle password visibility
   const togglePasswordVisibility = () => {
@@ -23,15 +25,13 @@ const AdminLogin: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setLoading(false);
-
-       dispatch(
-          loginSuccess({
-            role: "admin",
-          })
-        );
-
-    navigate("/dashboard/overview");
+    try {
+      const res = await adminLogin({ email, password }).unwrap();
+      dispatch(loginSuccess({ role: "admin", email, token: res.data.accessToken }));
+      navigate("/dashboard/content");
+    } catch (err) {
+      setError(apiErrorMessage(err, "Login failed. Please check your email and password."));
+    }
   };
 
   return (
@@ -99,40 +99,16 @@ const AdminLogin: React.FC = () => {
           </div>
         </div>
 
-        {/* Remember Me & Forgot Password */}
-        <div className="flex justify-between items-center text-sm">
-          <label className="flex items-center">
-            <input type="checkbox" className="mr-2" />
-            Remember me
-          </label>
-          <button
-            type="button"
-            className="text-[#0B2545] hover:underline cursor-pointer"
-            onClick={() => navigate("forgot-password")}
-          >
-            Forgot Password?
-          </button>
-        </div>
-
         {/* AdminLogin Button */}
         <button
           type="submit"
-          className="w-full bg-[#D4A95E] text-white py-3 rounded-sm font-semibold hover:bg-[#D4A95E]/90 cursor-pointer transition"
+          disabled={loading}
+          className="w-full bg-[#D4A95E] disabled:opacity-60 text-white py-3 rounded-sm font-semibold hover:bg-[#D4A95E]/90 cursor-pointer transition"
         >
-          {loading ? "Logging in..." : "AdminLogin"}
+          {loading ? "Logging in..." : "Login"}
         </button>
       </motion.form>
 
-      {/* Sign Up Link */}
-      <p className="text-sm text-gray-600 mt-6 text-center">
-        Don't have an account?{" "}
-        <button
-          onClick={() => navigate("signup")}
-          className="text-[#0B2545] hover:underline cursor-pointer"
-        >
-          Sign Up
-        </button>
-      </p>
     </div>
   );
 };

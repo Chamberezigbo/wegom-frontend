@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import L from "leaflet";
 import { toast } from "sonner";
 import { useContactUsMutation } from "../api/more.api";
+import type { ContactContent } from "../../../../cms/types";
 
 // Custom Marker Icon
 const redMarker = new L.Icon({
@@ -13,7 +14,9 @@ const redMarker = new L.Icon({
   iconAnchor: [12, 41],
 });
 
-const GetInTouch = () => {
+const GetInTouch = ({ content }: { content: ContactContent }) => {
+  const mapCenter: [number, number] | null =
+    content.mapLat != null && content.mapLng != null ? [content.mapLat, content.mapLng] : null;
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -51,11 +54,10 @@ const handleSubmit = async () => {
         {/* Header */}
         <div className="mb-8">
           <h2 className="text-4xl font-medium text-gray-900 mb-2">
-            Get In Touch
+            {content.heading}
           </h2>
           <p className="text-gray-600 font-inter">
-            We are here to help and answer any questions you might have. We look
-            forward to hearing from you
+            {content.text}
           </p>
         </div>
 
@@ -118,89 +120,80 @@ const handleSubmit = async () => {
           <div className="space-y-6">
             {/* Contact Information */}
             <div className="space-y-4">
-              {/* Address */}
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-lg shrink-0">
-                  <MapPin className="w-6 h-6 text-[#D4A34A]" />
+              {content.address && (
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-lg shrink-0">
+                    <MapPin className="w-6 h-6 text-[#D4A34A]" />
+                  </div>
+                  <p className="text-gray-800 whitespace-pre-line">{content.address}</p>
                 </div>
-                <div>
-                  <p className="text-gray-800">
-                    3–5 Waggom Avenue, Off Agalaba Road,
-                    <br />
-                    Osisioma Industrial Layout, Aba, Abia State, Nigeria
-                  </p>
-                </div>
-              </div>
+              )}
 
-              {/* Phone */}
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-lg shrink-0">
-                  <Phone className="w-6 h-6 text-[#D4A34A]" />
+              {content.phone && (
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-lg shrink-0">
+                    <Phone className="w-6 h-6 text-[#D4A34A]" />
+                  </div>
+                  <a href={`tel:${content.phone.replace(/\s+/g, "")}`} className="text-gray-800">
+                    {content.phone}
+                  </a>
                 </div>
-                <div>
-                  <p className="text-gray-800">+234 902 092 7872</p>
-                </div>
-              </div>
+              )}
 
-              {/* Email */}
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-lg shrink-0">
-                  <Mail className="w-6 h-6 text-[#D4A34A]" />
+              {content.email && (
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-lg shrink-0">
+                    <Mail className="w-6 h-6 text-[#D4A34A]" />
+                  </div>
+                  <a href={`mailto:${content.email}`} className="text-gray-800">
+                    {content.email}
+                  </a>
                 </div>
-                <div>
-                  <p className="text-gray-800">info@waggom.org</p>
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Map */}
-            <div className="bg-white rounded-2xl shadow-md overflow-hidden h-64">
-              <MapContainer
-                center={[5.115, 7.372]} // Aba, Abia State
-                zoom={16}
-                scrollWheelZoom={false}
-                className="w-full h-full"
-              >
-                <TileLayer
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  attribution="© OpenStreetMap contributors"
-                />
+            {mapCenter && (
+              <div className="bg-white rounded-2xl shadow-md overflow-hidden h-64">
+                <MapContainer
+                  // Re-create the map when the admin moves it.
+                  key={mapCenter.join(",")}
+                  center={mapCenter}
+                  zoom={content.mapZoom || 16}
+                  scrollWheelZoom={false}
+                  className="w-full h-full"
+                >
+                  <TileLayer
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    attribution="© OpenStreetMap contributors"
+                  />
 
-                {/* Marker */}
-                <Marker position={[5.115, 7.372]} icon={redMarker} />
-              </MapContainer>
-            </div>
+                  {/* Marker */}
+                  <Marker position={mapCenter} icon={redMarker} />
+                </MapContainer>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Helpful Links Section */}
-        <div className="mt-16 text-center font-inter">
-          <h3 className="text-2xl font-semibold text-gray-900 mb-6">
-            Helpful Links
-          </h3>
-          <div className="flex flex-wrap justify-center items-center gap-2 text-gray-700">
-            <a
-              href="/about#our-activities"
-              className="hover:text-amber-600 transition-colors underline"
-            >
-              Fellowship Schedule
-            </a>
-            <span className="text-gray-400">|</span>
-            <a
-              href="/more#missions"
-              className="hover:text-amber-600 transition-colors underline"
-            >
-              Our Missions
-            </a>
-            <span className="text-gray-400">|</span>
-            <a
-              href="/more#partner-with-us"
-              className="hover:text-amber-600 transition-colors underline"
-            >
-              Partner With Us
-            </a>
+        {(content.links ?? []).length > 0 && (
+          <div className="mt-16 text-center font-inter">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-6">
+              {content.linksHeading}
+            </h3>
+            <div className="flex flex-wrap justify-center items-center gap-2 text-gray-700">
+              {content.links.map((link, i) => (
+                <span key={i} className="flex items-center gap-2">
+                  {i > 0 && <span className="text-gray-400">|</span>}
+                  <a href={link.url} className="hover:text-amber-600 transition-colors underline">
+                    {link.label}
+                  </a>
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

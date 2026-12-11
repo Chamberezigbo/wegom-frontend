@@ -5,10 +5,13 @@ import { useGetEventsQuery } from "../home/api/events.api";
 import { EventCard } from "../home/components/upcoming_events/event_cards";
 import { EventsEmptyState } from "../home/components/upcoming_events/events_empty_state";
 import type { Event } from "../home/api/events.api";
+import { usePageSection } from "../../../cms/section_utils";
+import type { EventsHeaderContent } from "../../../cms/types";
 
 export const EventsCalendarView = () => {
   const navigate = useNavigate();
   const { data: events, isLoading: loading, error } = useGetEventsQuery();
+  const { content: header } = usePageSection<EventsHeaderContent>("events", "events.header");
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
 
@@ -79,12 +82,16 @@ export const EventsCalendarView = () => {
             <ChevronLeft size={20} />
             Back to Home
           </button>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Events Calendar
-          </h1>
-          <p className="text-gray-600">
-            Browse all upcoming events and plan your schedule
-          </p>
+          {header && (
+            <>
+              <h1 className="text-4xl font-bold text-gray-900 mb-2">
+                {header.heading}
+              </h1>
+              <p className="text-gray-600">
+                {header.text}
+              </p>
+            </>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

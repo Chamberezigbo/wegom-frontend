@@ -18,7 +18,11 @@ export const ProgramCard = ({
   return (
     <div className="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
       <div className="relative h-64">
-        <img src={image} alt={title} className="w-full h-full object-cover" />
+        {image ? (
+          <img src={image} alt={title} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-[#0B2545]" />
+        )}
         <div className="absolute bottom-4 left-4 right-4 flex flex-col gap-2">
           {/* durationTwo on TOP (if available) */}
           {durationTwo && (

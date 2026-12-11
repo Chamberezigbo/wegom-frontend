@@ -4,6 +4,8 @@ import { LogOut, X } from "lucide-react";
 import { adminMenu, userMenu } from "../../lib/sidebar_links";
 import LogoutModal from "./modal/logout.modal";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDispatch } from "react-redux";
+import { logout } from "../../auth/slice/auth.slice";
 
 
 type MenuItem = {
@@ -26,8 +28,10 @@ export default function Sidebar({
 
   const [logoutModal, setLogoutModal] = useState(false);
 
+  const dispatch = useDispatch();
   const handleLogout = () => {
     localStorage.removeItem("student");
+    dispatch(logout());
     navigate(role === "admin" ? "/admin/portal" : "/student/portal/login");
   };
 

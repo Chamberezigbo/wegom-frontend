@@ -1,35 +1,11 @@
-import { useEffect, useState } from "react";
-import { BibleCross, BookIcon, CertIcon, ChurchBuildingIcon, Cross, UserIcon } from "../../../../assets/icons/svg_icons";
+import { useEffect, useMemo, useState } from "react";
+import { BibleCross, ChurchBuildingIcon, Cross } from "../../../../assets/icons/svg_icons";
+import { CmsIcon } from "../../../../cms/icons";
+import type { StatsContent } from "../../../../cms/types";
 import { IoStar } from "react-icons/io5";
 
-const stats = [
-  {
-    id: 1,
-    icon: UserIcon,
-    value: 850,
-    suffix: "+",
-    title: "Students",
-    subtitle: "From around the world",
-  },
-  {
-    id: 2,
-    icon: BookIcon,
-    value: 25,
-    suffix: "+",
-    title: "Programs",
-    subtitle: "Undergraduate & Graduate",
-  },
-  {
-    id: 3,
-    icon: CertIcon,
-    value: 34,
-    suffix: "+",
-    title: "Years",
-    subtitle: "Of faithful ministry training",
-  },
-];
-
-export default function ExcellenceSection() {
+export default function ExcellenceSection({ content }: { content: StatsContent }) {
+  const stats = useMemo(() => content.items ?? [], [content.items]);
   const [counts, setCounts] = useState<number[]>(stats.map(() => 0));
 
   useEffect(() => {
@@ -55,12 +31,12 @@ export default function ExcellenceSection() {
 
       requestAnimationFrame(step);
     });
-  }, []);
+  }, [stats]);
 
   return (
     <section className="py-20 text-center bg-white relative">
       <h2 className="text-3xl md:text-4xl font-bold px-2">
-        Excellence in Biblical Education
+        {content.heading}
       </h2>
 
       <div className="absolute lg:left-150 left-90 top-10 lg:top-15">
@@ -72,8 +48,7 @@ export default function ExcellenceSection() {
       </div>
 
       <p className="text-gray-600 mt-3 max-w-xl mx-auto">
-        For over three decades, we have been equipping men and women for
-        ministry and service in God’s kingdom.
+        {content.text}
       </p>
 
       <div className="absolute lg:right-150 right-96 top-12 lg:top-15">
@@ -88,17 +63,17 @@ export default function ExcellenceSection() {
       <div className="container mx-auto mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 px-6">
         {stats.map((item, index) => (
           <div
-            key={item.id}
+            key={index}
             className="flex flex-col items-center bg-[#f7f7fb] p-8 rounded-2xl shadow-sm"
           >
             {/* Circle Icon */}
             <div className="w-20 h-20 flex items-center justify-center rounded-full bg-[#0A2240] mb-4">
-              <item.icon />
+              <CmsIcon name={item.icon} className="w-8 h-8 text-[#D4A34A]" />
             </div>
 
             {/* Value */}
             <div className="text-4xl font-bold text-[#0A2240]">
-              {counts[index]}
+              {counts[index] ?? item.value}
               {item.suffix}
             </div>
 

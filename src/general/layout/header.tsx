@@ -1,8 +1,14 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { navLinks } from "../../lib/nav_links";
+import { navLinks as allNavLinks } from "../../lib/nav_links";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useState } from "react";
-import logo from "../../assets/images/logo.png";
+import { useMemo, useState } from "react";
+import { useGetLayoutQuery } from "../../cms/api/cms.api";
+import { isLinkVisible, scrollToHash } from "../../cms/nav";
+import { getMediaUrl } from "../../utils/media";
+
+type NavItem =
+  | { name: string; path: string }
+  | { name: string; dropdown: { name: string; path: string }[] };
 
 const Header = () => {
   const navigate = useNavigate();
@@ -13,24 +19,32 @@ const Header = () => {
 
   const toggleMobile = () => setMobileOpen(!mobileOpen);
 
+  const { data: layout } = useGetLayoutQuery();
+  const header = layout?.header;
+  const logoSrc = getMediaUrl(header?.logo) || "/images/logo.png";
+  const showDonate = header ? header.showDonate && !!header.donateLabel : false;
+  const donateLink = header?.donateLink || "/more#support-the-ministry";
+
+  // Hide links to sections the admin has turned off.
+  const navLinks = useMemo<NavItem[]>(
+    () =>
+      (allNavLinks as readonly NavItem[]).flatMap((link): NavItem[] => {
+        if (!("dropdown" in link)) return isLinkVisible(link.path, layout?.nav) ? [link] : [];
+        const dropdown = link.dropdown.filter((item) => isLinkVisible(item.path, layout?.nav));
+        return dropdown.length ? [{ ...link, dropdown }] : [];
+      }),
+    [layout?.nav],
+  );
+
   // Handle routes with hash scrolling logic
   const handleScrollNavigation = (path: string) => {
+    if (/^https?:\/\//i.test(path)) {
+      window.location.assign(path);
+      return;
+    }
     const [route, hash] = path.split("#");
-
-    navigate(route);
-
-    setTimeout(() => {
-      if (hash) {
-        const section = document.getElementById(hash);
-        if (!section) return;
-
-        const yOffset = -160;
-        const y =
-          section.getBoundingClientRect().top + window.pageYOffset + yOffset;
-
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
-    }, 300);
+    navigate(route || "/");
+    scrollToHash(hash);
   };
 
   return (
@@ -40,7 +54,7 @@ const Header = () => {
         <figure
           onClick={() => navigate("/")}
           className="text-xl font-semibold cursor-pointer">
-          <img src={logo} alt="Church Logo" className="h-12 w-auto" />
+          <img src={logoSrc} alt={header?.logoAlt || "Church Logo"} className="h-12 w-auto" />
         </figure>
 
         {/* MOBILE TOGGLE */}
@@ -124,12 +138,14 @@ const Header = () => {
 
         {/* DESKTOP ACTION BUTTONS */}
         <div className="hidden lg:flex items-center space-x-3">
-          <button
-            onClick={() => handleScrollNavigation("/more#support-the-ministry")}
-            className="px-4 py-2 border border-[#D4A95E] rounded-lg text-[#D4A95E] cursor-pointer hover:scale-105"
-          >
-            Donate
-          </button>
+          {showDonate && (
+            <button
+              onClick={() => handleScrollNavigation(donateLink)}
+              className="px-4 py-2 border border-[#D4A95E] rounded-lg text-[#D4A95E] cursor-pointer hover:scale-105"
+            >
+              {header?.donateLabel}
+            </button>
+          )}
           {/* <button
             onClick={() =>
               handleScrollNavigation("/admission#online-application")
@@ -213,15 +229,17 @@ const Header = () => {
           })}
 
           {/* MOBILE BUTTONS */}
-          <button
-            onClick={() => {
-              handleScrollNavigation("/more#support-the-ministry");
-              setMobileOpen(false);
-            }}
-            className="w-full px-4 py-2 border border-[#D4A95E] rounded-lg text-[#D4A95E] cursor-pointer hover:scale-105"
-          >
-            Donate
-          </button>
+          {showDonate && (
+            <button
+              onClick={() => {
+                handleScrollNavigation(donateLink);
+                setMobileOpen(false);
+              }}
+              className="w-full px-4 py-2 border border-[#D4A95E] rounded-lg text-[#D4A95E] cursor-pointer hover:scale-105"
+            >
+              {header?.donateLabel}
+            </button>
+          )}
           {/* <button
             onClick={() => {
               handleScrollNavigation("/admission#online-application");

@@ -17,11 +17,13 @@ export const TestimonyCard = ({ text, name, degree, image }: TestimonyCardProps)
       <p className="text-lg text-gray-100 leading-relaxed mb-8">{text}</p>
 
       <div className="flex items-center gap-4">
-        <img
-          src={image}
-          alt={name}
-          className="w-16 h-16 rounded-full object-cover"
-        />
+        {image && (
+          <img
+            src={image}
+            alt={name}
+            className="w-16 h-16 rounded-full object-cover"
+          />
+        )}
         <div>
           <p className="font-bold text-white text-lg">{name}</p>
           <p className="text-sm text-gray-400">{degree}</p>

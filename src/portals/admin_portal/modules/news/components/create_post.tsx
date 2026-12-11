@@ -1,23 +1,63 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import { Newspaper, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useCreateNewsMutation } from "../api/news.api";
+import { toast } from "sonner";
+import { NewsExtraFields } from "./news_extra_fields";
+import { useNewsCategories } from "../news_categories";
 
 export default function CreateNewsPost() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const [createNews, { isLoading }] = useCreateNewsMutation();
   const [formData, setFormData] = useState({
     title: "",
     summary: "",
     category: "",
     messageBody: "",
+    imageUrl: "",
+    published: true,
   });
 
-  const categories = ["Academics", "Events", "Announcements", "General"];
+  const categories = useNewsCategories(formData.category);
 
-  const handleSubmit = () => {
-    console.log("Publishing news:", formData);
-    // Add your publish logic here
-    navigate("/dashboard/admin-news");
+  const handleSubmit = async () => {
+    if (
+      !formData.title ||
+      !formData.summary ||
+      !formData.category ||
+      !formData.messageBody
+    ) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    try {
+      await createNews({
+        title: formData.title,
+        body: formData.messageBody,
+        summary: formData.summary,
+        category: formData.category,
+        imageUrl: formData.imageUrl,
+        published: formData.published,
+      }).unwrap();
+
+      toast.success(formData.published ? "News published successfully!" : "Draft saved.");
+      setFormData({
+        title: "",
+        summary: "",
+        category: "",
+        messageBody: "",
+        imageUrl: "",
+        published: true,
+      });
+      navigate("/dashboard/admin-news");
+    } catch (err: any) {
+      toast.error(
+        err?.data?.message || "Failed to publish news. Please try again.",
+      );
+    }
   };
 
   const handleCancel = () => {
@@ -26,6 +66,8 @@ export default function CreateNewsPost() {
       summary: "",
       category: "",
       messageBody: "",
+      imageUrl: "",
+      published: true,
     });
     navigate("/dashboard/admin-news");
   };
@@ -132,14 +174,21 @@ export default function CreateNewsPost() {
             />
           </div>
 
+          <NewsExtraFields
+            imageUrl={formData.imageUrl}
+            published={formData.published}
+            onChange={(patch) => setFormData({ ...formData, ...patch })}
+          />
+
           {/* Action Buttons */}
           <div className="flex items-center gap-3 pt-4">
             <button
               onClick={handleSubmit}
-              className="bg-[#D4A34A] hover:bg-[#C09340] cursor-pointer text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2 transition-colors"
+              disabled={isLoading}
+              className="bg-[#D4A34A] hover:bg-[#C09340] disabled:opacity-50 cursor-pointer text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2 transition-colors"
             >
               <Newspaper className="w-5 h-5" />
-              Publish News
+              {isLoading ? "Publishing..." : "Publish News"}
             </button>
             <button
               onClick={handleCancel}

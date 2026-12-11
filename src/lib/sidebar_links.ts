@@ -1,13 +1,11 @@
-import { Calendar, File, Newspaper,type LucideIcon } from "lucide-react";
+import { Calendar, LayoutTemplate, Newspaper, type LucideIcon } from "lucide-react";
 import { CiChat1 } from "react-icons/ci";
-import { MdOutlineDashboard } from "react-icons/md";
 
 export const adminMenu = [
-  { label: "Dashboard", path: "/dashboard/overview", icon: MdOutlineDashboard },
+  { label: "Website Content", path: "/dashboard/content", icon: LayoutTemplate },
   { label: "News", path: "/dashboard/admin-news", icon: Newspaper },
   { label: "Events", path: "/dashboard/events",icon: Calendar },
   { label: "Testimonies", path: "/dashboard/testimonies", icon: CiChat1 },
-  { label: "Application", path: "/dashboard/application", icon: File },
 ];
 
 export interface MenuItem {
