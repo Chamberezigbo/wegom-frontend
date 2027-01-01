@@ -4,6 +4,7 @@ import type { SupportContent } from "../../../../cms/types";
 const SupportMinistry = ({ content }: { content: SupportContent }) => {
   const categories = (content.categories ?? []).map((c) => c.label);
   const amounts = (content.amounts ?? []).map((a) => a.label);
+  const paymentMethods = (content.paymentMethods ?? []).map((m) => m.label);
   const [selectedCategory, setSelectedCategory] = useState(categories[0] ?? "");
   const [selectedAmount, setSelectedAmount] = useState("");
   const [customAmount, setCustomAmount] = useState("");
@@ -18,8 +19,12 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
       <div className="container mx-auto">
         {/* Header */}
         <div className="md:text-center mb-8">
-          <h1 className="text-4xl md:text-4xl font-semibold text-gray-900 mb-3">\n            {content.heading}\n          </h1>
-          <p className="text-gray-600 font-inter">\n            {content.text}\n          </p>
+          <h1 className="text-4xl md:text-4xl font-semibold text-gray-900 mb-3">
+            {content.heading}
+          </h1>
+          <p className="text-gray-600 font-inter">
+            {content.text}
+          </p>
         </div>
 
         {/* Main Form Card */}
@@ -27,7 +32,7 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
           {/* Choose Your Giving Category */}
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-600 mb-4">
-              Choose Your Giving Category
+              {content.categoriesTitle}
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-gray-200 p-2 rounded-lg">
               {categories.map((category) => (
@@ -48,7 +53,7 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
           {/* Select Amount */}
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-600 mb-4">
-              Select Amount
+              {content.amountTitle}
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               {amounts.map((amount, index) => (
@@ -68,7 +73,7 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
               ))}
               <input
                 type="text"
-                placeholder="Enter Amount"
+                placeholder={content.customAmountPlaceholder}
                 value={customAmount}
                 onChange={(e) => {
                   setCustomAmount(e.target.value);
@@ -84,12 +89,12 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
             {/* Full Name */}
             <div>
               <label className="block text-gray-900 font-medium mb-2">
-                Full Name
+                {content.nameLabel}
               </label>
               <input
                 type="text"
                 value={fullName}
-                placeholder="Enter Full Name"
+                placeholder={content.namePlaceholder}
                 onChange={(e) => setFullName(e.target.value)}
                 className="w-full py-3 px-4 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-amber-500 transition-all"
                 disabled={giveAnonymously}
@@ -103,7 +108,7 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
                   className="w-4 h-4 text-amber-500 border-gray-300 rounded focus:ring-amber-500"
                 />
                 <label htmlFor="anonymous" className="ml-2 text-gray-700">
-                  Give Anonymously
+                  {content.anonymousLabel}
                 </label>
               </div>
             </div>
@@ -111,7 +116,7 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
             {/* Optional Note */}
             <div>
               <label className="block text-gray-900 font-medium mb-2">
-                Optional Note
+                {content.noteLabel}
               </label>
               <textarea
                 value={optionalNote}
@@ -123,68 +128,39 @@ const SupportMinistry = ({ content }: { content: SupportContent }) => {
           </div>
 
           {/* Payment Method */}
-          <div>
-            <h2 className="text-2xl font-bold text-gray-600 mb-4">
-              Payment Method
-            </h2>
-            <div className="grid md:grid-cols-2 gap-4">
-              {/* Left Column */}
-              <div className="space-y-3">
-                <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-amber-500 transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="debit"
-                    checked={paymentMethod === "debit"}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-5 h-5 text-amber-500"
-                  />
-                  <span className="ml-3 text-gray-900">Debit/Credit Card</span>
-                </label>
-
-                <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-amber-500 transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="ussd"
-                    checked={paymentMethod === "ussd"}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-5 h-5 text-amber-500"
-                  />
-                  <span className="ml-3 text-gray-900">USSD</span>
-                </label>
-              </div>
-
-              {/* Right Column */}
-              <div className="space-y-3">
-                <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-amber-500 transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="bank"
-                    checked={paymentMethod === "bank"}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-5 h-5 text-amber-500"
-                  />
-                  <span className="ml-3 text-gray-900">Bank Transfer</span>
-                </label>
-
-                <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-amber-500 transition-all">
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="direct"
-                    checked={paymentMethod === "direct"}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-5 h-5 text-amber-500"
-                  />
-                  <span className="ml-3 text-gray-900">
-                    Direct Bank Deposit
-                  </span>
-                </label>
+          {paymentMethods.length > 0 && (
+            <div>
+              <h2 className="text-2xl font-bold text-gray-600 mb-4">
+                {content.paymentTitle}
+              </h2>
+              <div className="grid md:grid-cols-2 gap-4">
+                {paymentMethods.map((method) => (
+                  <label
+                    key={method}
+                    className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-amber-500 transition-all"
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={method}
+                      checked={paymentMethod === method}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                      className="w-5 h-5 text-amber-500"
+                    />
+                    <span className="ml-3 text-gray-900">{method}</span>
+                  </label>
+                ))}
               </div>
             </div>
-          </div>
+          )}
+
+          {/* How to give (account details) */}
+          {content.instructions?.trim() && (
+            <div className="mt-8 rounded-lg border border-amber-200 bg-amber-50 p-6">
+              <h2 className="text-lg font-semibold text-gray-800 mb-2">How to give</h2>
+              <p className="text-gray-700 whitespace-pre-line">{content.instructions}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

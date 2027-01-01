@@ -7,13 +7,19 @@ const PrayerDepartment = ({ content }: { content: PrayerContent }) => {
       <div className="container mx-auto max-w-4xl">
         {/* Header */}
         <div className="text-center mb-10">
-          <h2 className="text-4xl md:text-5xl font-bold text-[#0B2545] mb-4">\n            {content.heading}\n          </h2>
-          <p className="text-gray-600 text-lg font-inter max-w-2xl mx-auto">\n            {content.text}\n          </p>
+          <h2 className="text-4xl md:text-5xl font-bold text-[#0B2545] mb-4">
+            {content.heading}
+          </h2>
+          <p className="text-gray-600 text-lg font-inter max-w-2xl mx-auto">
+            {content.text}
+          </p>
         </div>
 
         {/* Content */}
         <div className="bg-[#0B2545] rounded-2xl p-8 md:p-12 text-white text-center">
-          <p className="text-lg leading-relaxed mb-6 text-gray-200 font-inter">\n            {content.body}\n          </p>
+          <p className="text-lg leading-relaxed mb-6 text-gray-200 font-inter">
+            {content.body}
+          </p>
 
           {content.quote && (
             <div className="bg-white/10 border-l-4 border-[#D4A34A] p-4 rounded-r-lg max-w-xl mx-auto mb-8">
@@ -22,7 +28,9 @@ const PrayerDepartment = ({ content }: { content: PrayerContent }) => {
             </div>
           )}
 
-          <p className="text-gray-200 text-lg font-inter mb-8">\n            {content.bodyTwo}\n          </p>
+          <p className="text-gray-200 text-lg font-inter mb-8">
+            {content.bodyTwo}
+          </p>
 
           {/* Contact */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 font-inter">

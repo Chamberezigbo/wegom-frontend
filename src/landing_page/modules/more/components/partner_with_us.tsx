@@ -10,8 +10,12 @@ const PartnerWithUs = ({ content }: { content: PartnerContent }) => {
       <div className="container mx-auto max-w-6xl">
         {/* Header */}
         <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-[#0B2545] mb-4">\n            {content.heading}\n          </h2>
-          <p className="text-gray-600 text-lg font-inter max-w-3xl mx-auto">\n            {content.text}\n          </p>
+          <h2 className="text-4xl md:text-5xl font-bold text-[#0B2545] mb-4">
+            {content.heading}
+          </h2>
+          <p className="text-gray-600 text-lg font-inter max-w-3xl mx-auto">
+            {content.text}
+          </p>
         </div>
 
         {/* Partner Options */}
