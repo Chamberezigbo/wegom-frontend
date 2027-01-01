@@ -18,15 +18,21 @@ const CommunityTestimonies = ({ content }: { content: TestimoniesContent }) => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:justify-between gap-2 md:items-center mb-10">
           <div>
-            <h2 className="text-3xl md:text-4xl font-semibold text-gray-800">\n              {content.heading}\n            </h2>
+            <h2 className="text-3xl md:text-4xl font-semibold text-gray-800">
+              {content.heading}
+            </h2>
 
-            <p className="text-gray-600 text-sm">\n              {content.text}\n            </p>
+            <p className="text-gray-600 text-sm">
+              {content.text}
+            </p>
           </div>
 
           <button
             onClick={() => setShowShareModal(true)}
             className="bg-[#D4A34A] text-white px-5 py-2 rounded-md font-medium font-inter cursor-pointer transition hover:bg-[#D4A34A]/80 hover:scale-105"
-          >\n            {content.buttonText || "Share your testimony"}\n          </button>
+          >
+            {content.buttonText || "Share your testimony"}
+          </button>
         </div>
 
         {/* Loading state */}
@@ -53,10 +59,14 @@ const CommunityTestimonies = ({ content }: { content: TestimoniesContent }) => {
             </div>
 
             {/* Title */}
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">\n              {content.emptyTitle}\n            </h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-1">
+              {content.emptyTitle}
+            </h3>
 
             {/* Description */}
-            <p className="text-gray-500 mb-4 max-w-sm">\n              {content.emptyText}\n            </p>
+            <p className="text-gray-500 mb-4 max-w-sm">
+              {content.emptyText}
+            </p>
 
             {/* CTA */}
             <button

@@ -160,6 +160,16 @@ export interface PartnerContent extends Heading {
 export interface SupportContent extends Heading {
   categories: { label: string }[];
   amounts: { label: string }[];
+  categoriesTitle?: string;
+  amountTitle?: string;
+  customAmountPlaceholder?: string;
+  nameLabel?: string;
+  namePlaceholder?: string;
+  anonymousLabel?: string;
+  noteLabel?: string;
+  paymentTitle?: string;
+  paymentMethods?: { label: string }[];
+  instructions?: string;
 }
 export interface TestimoniesContent extends Heading {
   buttonText: string;
