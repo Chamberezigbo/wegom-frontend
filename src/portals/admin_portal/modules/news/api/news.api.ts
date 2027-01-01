@@ -54,7 +54,7 @@ export const newsApi = createApi({
   endpoints: (builder) => ({
     createNews: builder.mutation<CreateNewsResponse, CreateNewsRequest>({
       query: (newsData) => ({
-        url: "/admin/news",
+        url: "/admin/news?site=church",
         method: "POST",
         body: newsData,
       }),
@@ -65,7 +65,7 @@ export const newsApi = createApi({
 
     getNews: builder.query<{ success: boolean; data: NewsData[] }, void>({
       query: () => ({
-        url: "/admin/news",
+        url: "/admin/news?site=church",
         method: "GET",
       }),
       providesTags: ["News"],
