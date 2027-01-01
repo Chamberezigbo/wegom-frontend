@@ -68,7 +68,7 @@ export const cmsApi = createApi({
       providesTags: (_r, _e, page) => [{ type: "Page", id: page }],
     }),
     getNews: builder.query<NewsPost[], { category?: string } | void>({
-      query: (args) => ({ url: "/news", params: args?.category ? { category: args.category } : undefined }),
+      query: (args) => ({ url: "/news", params: { site: "church", ...(args?.category ? { category: args.category } : {}) } }),
       transformResponse: unwrap<NewsPost[]>,
       providesTags: [{ type: "News", id: "PUBLIC" }],
     }),
